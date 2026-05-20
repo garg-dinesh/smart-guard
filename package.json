@@ -1,0 +1,142 @@
+{
+  "name": "smart-model-guard",
+  "displayName": "smart-model-guard",
+  "description": "Analyze prompt complexity and recommend whether the current Copilot model is appropriate",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.120.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onCommand:smartModelGuard.ask",
+    "onChatParticipant:smart-model-guard.smart-guard"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "smartModelGuard.ask",
+        "title": "Smart Guard: Ask"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "smartModelGuard.ask",
+        "key": "ctrl+alt+g",
+        "mac": "cmd+alt+g",
+        "when": "editorTextFocus"
+      }
+    ],
+    "configuration": {
+      "title": "Smart Model Guard",
+      "properties": {
+        "smartModelGuard.defaultPromptPrefix": {
+          "type": "string",
+          "default": "",
+          "description": "Optional text prefixed to prompts opened in Copilot Chat."
+        },
+        "smartModelGuard.preferSelectedText": {
+          "type": "boolean",
+          "default": true,
+          "description": "Prefill prompt with selected editor text when available."
+        },
+        "smartModelGuard.routingPolicy": {
+          "type": "object",
+          "default": {
+            "policyName": "organization-default",
+            "strategy": "cost-first",
+            "thresholds": {
+              "fastMax": 6,
+              "balancedMax": 12
+            },
+            "weights": {
+              "taskShape": 1.2,
+              "reasoningDepth": 1.5,
+              "domainRisk": 1.8,
+              "dataSensitivity": 2,
+              "outputStrictness": 1.1,
+              "businessCriticality": 1.6
+            },
+            "guardrails": {
+              "securityToPremiumOnly": true,
+              "complianceToPremiumOnly": true,
+              "paymentsToPremiumOnly": true,
+              "productionIncidentToPremiumOnly": true,
+              "sensitiveDataToPremiumOnly": true
+            }
+          },
+          "description": "Organization routing policy used to analyze prompts and decide the minimum allowed model tier."
+        },
+        "smartModelGuard.modelMap": {
+          "type": "object",
+          "default": {
+            "fast": [
+              "gpt-4o",
+              "gpt4o",
+              "gemini-flash",
+              "flash",
+              "claude-haiku",
+              "haiku"
+            ],
+            "balanced": [
+              "claude-sonnet",
+              "sonnet",
+              "gpt-4.1",
+              "gpt4.1"
+            ],
+            "premium": [
+              "claude-opus",
+              "opus",
+              "deepseek-r1",
+              "reasoning",
+              "gpt-high",
+              "corpus-high",
+              "o3",
+              "o4"
+            ]
+          },
+          "description": "Model name fragments used to classify the selected Copilot chat model into fast, balanced, or premium tiers."
+        }
+      }
+    },
+    "chatParticipants": [
+      {
+        "id": "smart-model-guard.smart-guard",
+        "name": "smart-guard",
+        "fullName": "Smart Model Guard",
+        "description": "Analyze prompt complexity and allow or block based on the current Copilot chat model",
+        "isSticky": true,
+        "commands": [
+          {
+            "name": "recommend",
+            "description": "Analyze the prompt, validate the current model, and answer if allowed"
+          },
+          {
+            "name": "explain",
+            "description": "Explain prompt complexity without sending the final request"
+          }
+        ]
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "pretest": "npm run compile && npm run lint",
+    "lint": "eslint src",
+    "test": "vscode-test"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.120.0",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "22.x",
+    "typescript-eslint": "^8.56.1",
+    "eslint": "^9.39.3",
+    "typescript": "^5.9.3",
+    "@vscode/test-cli": "^0.0.12",
+    "@vscode/test-electron": "^2.5.2"
+  }
+}
